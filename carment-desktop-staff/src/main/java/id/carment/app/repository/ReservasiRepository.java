@@ -11,6 +11,8 @@ public interface ReservasiRepository {
 
     List<Reservasi> findActiveReservations() throws TransaksiException;
 
+    List<Reservasi> findHistoryReservations() throws TransaksiException;
+
     boolean hasDateConflict(Connection conn, int barangId, LocalDate tglMulai, LocalDate tglSelesai) throws SQLException;
 
     int insertWalkIn(Connection conn, Reservasi reservasi) throws SQLException;
