@@ -15,6 +15,7 @@ public class MainStaffFrame extends javax.swing.JFrame {
     private DaftarBarangPanel daftarBarangPanel;
     private ReservasiWalkInPanel walkInPanel;
     private DaftarReservasiPanel daftarReservasiPanel;
+    private DaftarRiwayatPanel daftarRiwayatPanel;
 
     public MainStaffFrame() {
         initComponents();
@@ -36,10 +37,12 @@ public class MainStaffFrame extends javax.swing.JFrame {
         this.daftarBarangPanel = new DaftarBarangPanel(this, currentUser, barangService);
         this.daftarReservasiPanel = new DaftarReservasiPanel(this, currentUser, reservasiService, this::muatUlangSemuaData);
         this.walkInPanel = new ReservasiWalkInPanel(currentUser, userRepository, barangService, reservasiService, this::muatUlangSemuaData);
+        this.daftarRiwayatPanel = new DaftarRiwayatPanel(reservasiService);
 
         mainTabs.addTab("Daftar Barang", daftarBarangPanel);
         mainTabs.addTab("Reservasi Walk-In", walkInPanel);
         mainTabs.addTab("Daftar Reservasi", daftarReservasiPanel);
+        mainTabs.addTab("Riwayat Reservasi", daftarRiwayatPanel);
 
         muatUlangSemuaData();
         setSize(980, 620);
@@ -55,6 +58,9 @@ public class MainStaffFrame extends javax.swing.JFrame {
         }
         if (daftarReservasiPanel != null) {
             daftarReservasiPanel.muatData();
+        }
+        if (daftarRiwayatPanel != null) {
+            daftarRiwayatPanel.muatData();
         }
     }
 

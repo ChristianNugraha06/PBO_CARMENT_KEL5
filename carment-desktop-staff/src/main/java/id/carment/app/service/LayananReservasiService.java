@@ -37,6 +37,10 @@ public class LayananReservasiService extends LayananOperasionalStaff {
         return reservasiRepository.findActiveReservations();
     }
 
+    public List<Reservasi> ambilRiwayatReservasi() throws TransaksiException {
+        return reservasiRepository.findHistoryReservations();
+    }
+
     public int buatReservasiWalkIn(Pengguna actor,
                                   UserRepository userRepository,
                                   String namaPelanggan,

@@ -32,31 +32,56 @@ public class JdbcReservasiRepository implements ReservasiRepository {
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                Reservasi r = new Reservasi();
-                r.setId(rs.getInt("id"));
-                r.setUserId(rs.getInt("user_id"));
-                r.setNamaPelanggan(rs.getString("pelanggan"));
-                r.setHpPelanggan(rs.getString("hp"));
-                r.setBarangId(rs.getInt("barang_id"));
-                r.setNamaBarang(rs.getString("barang"));
-                Date mulai = rs.getDate("tgl_mulai");
-                Date selesai = rs.getDate("tgl_selesai");
-                if (mulai != null) {
-                    r.setTglMulai(mulai.toLocalDate());
-                }
-                if (selesai != null) {
-                    r.setTglSelesai(selesai.toLocalDate());
-                }
-                r.setSewa(rs.getInt("sewa"));
-                r.setDeposit(rs.getInt("deposit"));
-                r.setDenda(rs.getInt("denda"));
-                r.setStatus(rs.getString("status"));
-                list.add(r);
+                list.add(mapRow(rs));
             }
             return list;
         } catch (SQLException ex) {
             throw new TransaksiException("Gagal memuat daftar reservasi aktif: " + ex.getMessage(), ex);
         }
+    }
+
+    @Override
+    public List<Reservasi> findHistoryReservations() throws TransaksiException {
+        List<Reservasi> list = new ArrayList<>();
+        String sql = "SELECT r.id, r.user_id, u.nama AS pelanggan, u.hp, r.barang_id, b.nama AS barang, "
+                + "r.tgl_mulai, r.tgl_selesai, r.sewa, r.deposit, r.denda, r.status "
+                + "FROM reservasi r JOIN barang b ON b.id = r.barang_id JOIN users u ON u.id = r.user_id "
+                + "WHERE r.status IN ('Selesai', 'Dikembalikan', 'Ditolak', 'Dibatalkan') "
+                + "ORDER BY r.tgl_selesai DESC NULLS LAST, r.id DESC";
+
+        try (Connection conn = dbConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(mapRow(rs));
+            }
+            return list;
+        } catch (SQLException ex) {
+            throw new TransaksiException("Gagal memuat riwayat reservasi: " + ex.getMessage(), ex);
+        }
+    }
+
+    private Reservasi mapRow(ResultSet rs) throws SQLException {
+        Reservasi r = new Reservasi();
+        r.setId(rs.getInt("id"));
+        r.setUserId(rs.getInt("user_id"));
+        r.setNamaPelanggan(rs.getString("pelanggan"));
+        r.setHpPelanggan(rs.getString("hp"));
+        r.setBarangId(rs.getInt("barang_id"));
+        r.setNamaBarang(rs.getString("barang"));
+        Date mulai = rs.getDate("tgl_mulai");
+        Date selesai = rs.getDate("tgl_selesai");
+        if (mulai != null) {
+            r.setTglMulai(mulai.toLocalDate());
+        }
+        if (selesai != null) {
+            r.setTglSelesai(selesai.toLocalDate());
+        }
+        r.setSewa(rs.getInt("sewa"));
+        r.setDeposit(rs.getInt("deposit"));
+        r.setDenda(rs.getInt("denda"));
+        r.setStatus(rs.getString("status"));
+        return r;
     }
 
     @Override
